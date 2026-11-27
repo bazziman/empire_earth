@@ -358,8 +358,19 @@ long FSArchive::FindFile(const UString& inName, FSMemoryFile*& outFile)
             outFile->SetDirectory(this->mArchiveFile.GetDirectory() + this->mArchiveFile.GetFile() + "\\");
             outFile->SetFile(theName);
         }
-    } else
+    } else {
         theResult = kErrorNotFound;
+        {
+            // DEBUG: log the miss (fat size + the search path)
+            FILE* dbg = fopen("C:\\EEX-verify.log", "a");
+            if (dbg) {
+                fprintf(dbg, "FSArchive::FindFile miss '%s' vol=%s dir=%s fat=%lu\n", (const char*)theName,
+                        (const char*)this->mArchiveFile.GetVolume(), (const char*)this->mArchiveFile.GetDirectory(),
+                        (unsigned long)this->mFAT.size());
+                fclose(dbg);
+            }
+        }
+    }
     return theResult;
 }
 
@@ -413,6 +424,7 @@ long FSArchive::ListFiles(const UString& inPattern, std::set<UString>& outFiles,
 long FSArchive::Open()
 {
     long theResult;
+    const char* theDbgName = this->mArchiveFile.GetFile();
     if (!this->mArchiveFile.GetIsOpen()) {
         theResult = this->mArchiveFile.Open(kFileAccessRead);
         if (theResult == kErrorOK) {
@@ -443,6 +455,16 @@ long FSArchive::Open()
                 this->DumpFAT();
             else
                 this->mArchiveFile.Close();
+            {
+                // DEBUG: log the open result and FAT size
+                FILE* dbg = fopen("C:\\EEX-verify.log", "a");
+                if (dbg) {
+                    fprintf(dbg, "FSArchive::Open '%s' vol=%s dir=%s -> %ld fat=%lu\n", theDbgName ? theDbgName : "?",
+                            (const char*)this->mArchiveFile.GetVolume(), (const char*)this->mArchiveFile.GetDirectory(),
+                            theResult, (unsigned long)this->mFAT.size());
+                    fclose(dbg);
+                }
+            }
         }
     } else
         theResult = kErrorAlreadyExists;
