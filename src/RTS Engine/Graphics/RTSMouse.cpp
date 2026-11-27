@@ -162,14 +162,37 @@ long RTSMouse::LoadPointer(const char* inFile, GEScreen* inScreen, GESurface** i
     theDescription.mPixelDepth = theMode.mBitCount;
     theDescription.mIs3DRenderable = false;
     theDescription.mIsTransparencyEnabled = true;
-    if (*ioSurface == NULL)
-        inScreen->CreateSurface(theDescription, ioSurface);
+    if (*ioSurface == NULL) {
+        long theCreateResult = inScreen->CreateSurface(theDescription, ioSurface);
+        // DEBUG: log pointer-load stages
+        FILE* dbg = fopen("C:\\EEX-verify.log", "a");
+        if (dbg) {
+            fprintf(dbg, "LoadPointer create '%s' -> %ld\n", inFile ? inFile : "?", theCreateResult);
+            fclose(dbg);
+        }
+    }
     long theResult = inScreen->GetTextureManager()->GetTexturePath()->FindFile(UString(inFile), theFile);
+    // DEBUG: log find result
+    {
+        FILE* dbg = fopen("C:\\EEX-verify.log", "a");
+        if (dbg) {
+            fprintf(dbg, "LoadPointer find '%s' -> %ld (file=%p)\n", inFile ? inFile : "?", theResult, (void*)theFile);
+            fclose(dbg);
+        }
+    }
     // a missing pointer texture fails instead of being loaded through NULL
     if (theFile == NULL)
         return theResult != kErrorOK ? theResult : kErrorNotFound;
     // the load's result counts too (only the close's used to be returned)
     theResult = (*ioSurface)->Load(*theFile, kImageFileTGA);
+    {
+        // DEBUG: log load result
+        FILE* dbg = fopen("C:\\EEX-verify.log", "a");
+        if (dbg) {
+            fprintf(dbg, "LoadPointer load '%s' -> %ld\n", inFile ? inFile : "?", theResult);
+            fclose(dbg);
+        }
+    }
     long theCloseResult = theFile->Close();
     if (theResult == kErrorOK)
         theResult = theCloseResult;

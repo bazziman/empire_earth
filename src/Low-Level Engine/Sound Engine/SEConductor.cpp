@@ -569,6 +569,14 @@ long SEConductor::SetDirectMusicFolder(const UWideString& inFolder)
         mbstowcs(thePath, inFolder, MAX_PATH);
         theResult = kErrorOK;
         HRESULT theError = this->mLoader->SetSearchDirectory(GUID_DirectMusicAllTypes, thePath, FALSE);
+        {
+            // DEBUG: log the search-directory HRESULT and path
+            FILE* dbg = fopen("C:\\EEX-verify.log", "a");
+            if (dbg) {
+                fprintf(dbg, "SetSearchDirectory path=%ls hr=0x%08lx\n", thePath, (unsigned long)theError);
+                fclose(dbg);
+            }
+        }
         if (FAILED(theError)) {
             ESRecordNativeError(theError);
             theResult = 1;
