@@ -279,8 +279,16 @@ void ESShutdown(bool inForced)
 // FUNCTION: LLE 0x10001a8f
 // Breaks into the debugger, then aborts the process (retail build)
 // int3; jmp [__imp__abort] (provisional name)
+// DEBUG: report the failing verification instead of dying silently.
 static void ESShowVerification(const char* inText)
 {
+    FILE* f = fopen("C:\\EEX-verify.log", "a");
+    if (f) {
+        fputs(inText, f);
+        fputs("\r\n", f);
+        fclose(f);
+    }
+    MessageBoxA(NULL, inText, "Verification failure (debug build)", MB_ICONHAND | MB_SYSTEMMODAL | MB_SETFOREGROUND);
     __asm int 3
     abort();
 }
