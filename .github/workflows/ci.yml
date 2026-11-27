@@ -30,3 +30,18 @@ jobs:
 
       - name: Build every image
         run: python -I build.py -j 4
+
+      - name: Upload built images
+        uses: actions/upload-artifact@v4
+        with:
+          name: ee-images
+          path: |
+            build/exe/EE-AOC.exe
+            build/lle/Low-Level Engine.dll
+            build/tcp/TCP Protocol.dll
+            build/mixer/Miles Sound System Mixer.dll
+            build/default/Default.dll
+            build/dx7hr/DX7HRDisplay.dll
+            build/dx7hrtnl/DX7HRTnLDisplay.dll
+            build/language/Language.dll
+          if-no-files-found: error
